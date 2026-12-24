@@ -27,7 +27,16 @@ Allow Location Services when prompted so HUD can read network names and scan for
 - **Network**: BSSID, Local IP, Gateway
 
 ### Networks Tab
-- Scan for nearby access points with signal strength, channel, and security info
+- Click a radio’s chevron to see its registered organization, advertised model when available, highest reported Wi-Fi standard and channel width. The address registrant can differ from the retail brand. For a locally assigned address, HUD can show an inferred vendor when exactly one related public BSSID on another network matches the channel, band and signal within 6 dB. This is an estimate.
+- Vendor matching runs offline using the bundled [IEEE address registry](https://standards.ieee.org/products-programs/regauth/mac/) snapshot. To refresh the public MA-L, MA-M and MA-S prefix tables during development, run `python3 Scripts/update-vendors.py`. This downloads registry data only.
+- **Scan** takes one snapshot. **Deep Scan** merges three passes over roughly 15 seconds. Each BSSID keeps its latest reading. Hover over a radio for the time it was last seen. Stop keeps completed passes.
+- Turn on **Group radios by device** and expand a network. A suggested pair shares an SSID and security mode, and the 2.4 GHz address differs from the 5 GHz address only by adding four to its last byte. This pattern cannot confirm physical identity.
+- Use the device’s **…** menu to name a pair or separate it. Give individual radios the same device name to group them within a network. **Automatic** clears the override. Device assignments and individual radio aliases stay local.
+- Expand a network name (SSID) to see each access point’s band, channel, security and signal. A checkmark marks the connected access point when its BSSID is available.
+- The header shows the connected BSSID’s signal at scan time, or the strongest signal for other networks. The connected access point appears first, even when another has a stronger signal.
+- Hover over a row and use the pencil to save a local name for a BSSID. Clear the field to remove the name. A single device may advertise different BSSIDs on different bands.
+- Status and roaming alerts use the radio alias first, then the saved device name. Names stay on your Mac.
+- Shared names do not prove that access points belong to the same mesh. Counts reflect scanned BSSIDs, not physical devices.
 - Channel congestion bar chart (2.4 GHz in blue, 5 GHz in green, 6 GHz in purple)
 - Smart channel recommendations accounting for 2.4 GHz overlap
 

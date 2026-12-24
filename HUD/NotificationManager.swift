@@ -12,7 +12,7 @@ final class NotificationManager {
         }
     }
 
-    func evaluate(data: WiFiData, settings: AppSettings) {
+    func evaluate(data: WiFiData, settings: AppSettings, name: (String?) -> String?) {
         defer {
             previousConnected = data.isConnected
             previousBSSID = data.bssid
@@ -54,13 +54,22 @@ final class NotificationManager {
             let prevSSID = previousSSID,
             let currentBSSID = data.bssid,
             prevSSID == data.ssid,
-            prevBSSID != currentBSSID
+            prevBSSID.lowercased() != currentBSSID.lowercased()
         {
             sendNotification(
                 title: "WiFi Roamed",
-                body: "\(data.ssid ?? "Network") changed AP: \(prevBSSID) -> \(currentBSSID)"
+                body: Self.roamingMessage(from: prevBSSID, to: currentBSSID, name: name)
             )
         }
+    }
+
+    static func roamingMessage(from old: String, to new: String, name: (String?) -> String?) -> String {
+        let source = name(old)
+        let destination = name(new)
+        if let source, source == destination {
+            return "Switched radios on \(source)."
+        }
+        return "Roamed from \(source ?? old) to \(destination ?? new)."
     }
 
     private func sendNotification(title: String, body: String) {

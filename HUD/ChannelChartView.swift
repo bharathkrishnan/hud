@@ -19,7 +19,7 @@ struct ChannelChartView: View {
                 .opacity(channel.isCurrentChannel ? 1.0 : 0.6)
             }
             .chartForegroundStyleScale(["2.4 GHz": Color.blue, "5 GHz": .green, "6 GHz": .purple, "Unknown": .gray])
-            .chartYAxisLabel("APs")
+            .chartYAxisLabel("BSSIDs")
             .frame(height: 120)
 
             if !analysis.recommendations.isEmpty {

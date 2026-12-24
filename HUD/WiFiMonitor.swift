@@ -112,7 +112,7 @@ final class WiFiMonitor: NSObject, @preconcurrency CLLocationManagerDelegate {
         let previousLatency = data.latency
         data = snapshot
         data.latency = previousLatency
-        notificationManager.evaluate(data: data, settings: settings)
+        notificationManager.evaluate(data: data, settings: settings, name: scanner.friendlyName)
 
         guard data.isConnected else {
             signalHistory.expire(at: Date())

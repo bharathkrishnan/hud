@@ -59,3 +59,10 @@ import Testing
         #expect(!path.contains(CGPoint(x: 1, y: 1)))
     }
 }
+
+@Test func excellentMenuGaugeRetainsGap() {
+    let path = SignalGauge(level: 1, gap: 1.2).path(in: CGRect(x: 0, y: 0, width: 16, height: 16))
+    #expect(path.contains(CGPoint(x: 8, y: 8)))
+    #expect(!path.contains(CGPoint(x: 2.2, y: 8)))
+    #expect(path.contains(CGPoint(x: 0.8, y: 8)))
+}

@@ -10,7 +10,7 @@ for arch in arm64 x86_64; do
         -O -warnings-as-errors HUD/*.swift -o "build/$arch"
 done
 lipo -create build/arm64 build/x86_64 -output "$app/Contents/MacOS/HUD"
-cp HUD/HUD.icns "$app/Contents/Resources/"
+cp HUD/HUD.icns HUD/vendors.tsv "$app/Contents/Resources/"
 ruby -ryaml -e '
   settings = YAML.load_file("project.yml").fetch("targets").fetch("HUD").fetch("settings").fetch("base")
   settings["EXECUTABLE_NAME"] = "HUD"

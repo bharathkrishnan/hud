@@ -1,6 +1,6 @@
 cask "hud" do
-  version "1.0.1"
-  sha256 "95d7428fbc329134e4a83307b345dfc6fd1e2fb221509930fc269634998b9194"
+  version "1.1.0"
+  sha256 "d11ebbd19c2dafcac35b13728a6b8824deab680b33f56fd3422a719dbdaa8afe"
 
   url "https://github.com/bharathkrishnan/hud/releases/download/v#{version}/HUD-#{version}.zip"
   name "HUD"

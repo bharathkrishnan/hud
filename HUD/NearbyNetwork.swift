@@ -1,24 +1,42 @@
 import Foundation
 import CoreWLAN
 
-struct NearbyNetwork: Identifiable, Comparable {
+struct NearbyNetwork: Identifiable {
     let id = UUID()
-    let ssid: String
+    let seenAt = Date()
+    let ssid: String?
+    let bssid: String?
     let rssi: Int
     let channelNumber: Int
     let channelBand: CWChannelBand
     let security: String
+    var details: RadioDetails?
 
-    init(from network: CWNetwork) {
-        ssid = network.ssid ?? "(Hidden)"
-        rssi = network.rssiValue
-        channelNumber = network.wlanChannel?.channelNumber ?? 0
-        channelBand = network.wlanChannel?.channelBand ?? .bandUnknown
-        security = NearbyNetwork.detectSecurity(network)
+    init(ssid: String?, bssid: String?, rssi: Int, channelNumber: Int,
+         channelBand: CWChannelBand, security: String, details: RadioDetails? = nil) {
+        self.ssid = ssid == "" ? nil : ssid
+        self.bssid = Self.address(bssid)
+        self.rssi = rssi
+        self.channelNumber = channelNumber
+        self.channelBand = channelBand
+        self.security = security
+        self.details = details
     }
 
-    static func < (lhs: NearbyNetwork, rhs: NearbyNetwork) -> Bool {
-        lhs.rssi > rhs.rssi
+    init(from network: CWNetwork) {
+        let channel = network.wlanChannel
+        self.init(ssid: network.ssid, bssid: network.bssid, rssi: network.rssiValue,
+                  channelNumber: channel?.channelNumber ?? 0,
+                  channelBand: channel?.channelBand ?? .bandUnknown,
+                  security: Self.detectSecurity(network), details: RadioDetails(network))
+    }
+
+    static func address(_ value: String?) -> String? {
+        guard let value else { return nil }
+        let parts = value.split(separator: ":", omittingEmptySubsequences: false)
+        guard parts.count == 6, parts.allSatisfy({ $0.count == 2 && $0.allSatisfy(\.isHexDigit) }),
+              value != "00:00:00:00:00:00", value != "02:00:00:00:00:00" else { return nil }
+        return value.lowercased()
     }
 
     private static func detectSecurity(_ network: CWNetwork) -> String {

@@ -12,6 +12,10 @@ struct WiFiPopoverView: View {
     @State private var selectedTab: PopoverTab = .status
     @State private var showSettings = false
 
+    private var accessPoint: String? {
+        monitor.scanner.friendlyName(for: monitor.data.bssid)
+    }
+
     private var quality: SignalQuality {
         SignalQuality(rssi: monitor.data.rssi, connected: monitor.data.isConnected)
     }
@@ -42,6 +46,7 @@ struct WiFiPopoverView: View {
                 case .networks:
                     NearbyNetworksView(
                         scanner: monitor.scanner,
+                        currentBSSID: monitor.data.bssid,
                         currentChannel: monitor.data.channelNumber,
                         currentBand: monitor.data.channelBandRaw
                     )
@@ -54,7 +59,7 @@ struct WiFiPopoverView: View {
             footerSection
         }
         .padding(16)
-        .frame(width: 320)
+        .frame(width: 360)
         .onAppear { monitor.isPopoverVisible = true }
         .onDisappear { monitor.isPopoverVisible = false }
     }
@@ -99,9 +104,14 @@ struct WiFiPopoverView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(monitor.data.ssid ?? (monitor.data.isConnected ? "Connected (SSID unavailable)" : "Not Connected"))
                     .font(.headline)
-                Text(quality.rawValue)
-                    .font(.subheadline)
-                    .foregroundStyle(quality.color)
+                HStack(spacing: 5) {
+                    if let accessPoint {
+                        Text(accessPoint).lineLimit(1)
+                        Text("·").foregroundStyle(.secondary)
+                    }
+                    Text(quality.rawValue).foregroundStyle(quality.color).fixedSize()
+                }
+                .font(.subheadline)
             }
             Spacer()
             SignalGauge(level: quality.fillLevel)
@@ -152,6 +162,9 @@ struct WiFiPopoverView: View {
     private var networkSection: some View {
         VStack(alignment: .leading, spacing: 6) {
             SectionHeader(title: "Network")
+            if let accessPoint {
+                InfoRow(label: "Access Point", value: accessPoint).lineLimit(1).help(accessPoint)
+            }
             InfoRow(label: "BSSID", value: monitor.data.bssid ?? "N/A")
             InfoRow(label: "Local IP", value: monitor.data.localIP)
             InfoRow(label: "Gateway", value: monitor.data.gateway)

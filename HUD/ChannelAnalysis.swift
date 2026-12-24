@@ -105,7 +105,7 @@ struct ChannelAnalysis {
                 recommendations.append(ChannelRecommendation(
                     bandName: "5 GHz",
                     recommendedChannel: free,
-                    reason: "No nearby APs detected"
+                    reason: "No networks detected"
                 ))
             } else if let (bestCh, bestCount) = channelCounts.min(by: { $0.value < $1.value }) {
                 let currentCount = channelCounts[currentChannel] ?? 0
@@ -114,7 +114,7 @@ struct ChannelAnalysis {
                     recommendations.append(ChannelRecommendation(
                         bandName: "5 GHz",
                         recommendedChannel: bestCh,
-                        reason: "\(bestCount) AP(s) vs \(currentCount) on ch \(currentChannel)"
+                        reason: "\(bestCount) vs \(currentCount) on ch \(currentChannel)"
                     ))
                 }
             }
