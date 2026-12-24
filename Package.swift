@@ -5,7 +5,7 @@ let package = Package(
     name: "HUD",
     platforms: [.macOS(.v14)],
     targets: [
-        .executableTarget(name: "HUD", path: "HUD", exclude: ["Info.plist", "HUD.entitlements"]),
+        .executableTarget(name: "HUD", path: "HUD", exclude: ["Info.plist", "HUD.entitlements", "HUD.icns"]),
         .testTarget(name: "HUDTests", dependencies: ["HUD"], path: "Tests"),
     ]
 )

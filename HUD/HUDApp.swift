@@ -12,9 +12,9 @@ struct HUDApp: App {
         MenuBarExtra {
             WiFiPopoverView(monitor: monitor)
         } label: {
-            Image(systemName: quality.icon)
-                .symbolRenderingMode(.palette)
-                .foregroundStyle(quality.color)
+            Image(nsImage: quality.menuImage)
+                .renderingMode(.template)
+                .accessibilityLabel("HUD, Wi-Fi signal: \(quality.rawValue)")
         }
         .menuBarExtraStyle(.window)
     }

@@ -24,6 +24,7 @@ final class WiFiMonitor: NSObject, @preconcurrency CLLocationManagerDelegate {
     @ObservationIgnored private var refreshing = false
     @ObservationIgnored private var pendingRefresh = false
     @ObservationIgnored private var pingTask: Task<Void, Never>?
+    private(set) var locationStatus: CLAuthorizationStatus = .notDetermined
     private let locationManager = CLLocationManager()
     @ObservationIgnored private var pollingTask: Task<Void, Never>?
     private let backgroundPollingInterval: Double = 30
@@ -31,6 +32,7 @@ final class WiFiMonitor: NSObject, @preconcurrency CLLocationManagerDelegate {
     override init() {
         super.init()
         locationManager.delegate = self
+        locationStatus = locationManager.authorizationStatus
         requestLocationPermission()
         notificationManager.requestPermission()
         refresh()
@@ -43,7 +45,7 @@ final class WiFiMonitor: NSObject, @preconcurrency CLLocationManagerDelegate {
 
     // MARK: - Location
 
-    private func requestLocationPermission() {
+    func requestLocationPermission() {
         switch locationManager.authorizationStatus {
         case .notDetermined:
             locationManager.requestWhenInUseAuthorization()
@@ -53,6 +55,7 @@ final class WiFiMonitor: NSObject, @preconcurrency CLLocationManagerDelegate {
     }
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        locationStatus = manager.authorizationStatus
         refresh()
     }
 

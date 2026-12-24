@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreLocation
 
 enum PopoverTab: String, CaseIterable {
     case status = "Status"
@@ -32,6 +33,9 @@ struct WiFiPopoverView: View {
                     monitor.restartPolling()
                 }
             } else {
+                if selectedTab != .history {
+                    locationNotice
+                }
                 switch selectedTab {
                 case .status:
                     statusContent
@@ -53,6 +57,23 @@ struct WiFiPopoverView: View {
         .frame(width: 320)
         .onAppear { monitor.isPopoverVisible = true }
         .onDisappear { monitor.isPopoverVisible = false }
+    }
+
+    @ViewBuilder private var locationNotice: some View {
+        switch monitor.locationStatus {
+        case .notDetermined:
+            Button("Allow location access for Wi-Fi names and scans") {
+                monitor.requestLocationPermission()
+            }
+            .buttonStyle(.link)
+            .font(.caption)
+        case .denied, .restricted:
+            Text("To see Wi-Fi names and nearby networks, enable HUD in System Settings → Privacy & Security → Location Services.")
+                .font(.caption)
+                .fixedSize(horizontal: false, vertical: true)
+        default:
+            EmptyView()
+        }
     }
 
     // MARK: - Status Tab Content
@@ -83,8 +104,9 @@ struct WiFiPopoverView: View {
                     .foregroundStyle(quality.color)
             }
             Spacer()
-            Image(systemName: quality.icon)
-                .font(.title2)
+            SignalGauge(level: quality.fillLevel)
+                .frame(width: 22, height: 22)
+                .accessibilityHidden(true)
                 .foregroundStyle(quality.color)
         }
     }

@@ -13,6 +13,8 @@ brew install --cask bharathkrishnan/hud/hud
 
 The universal app supports Apple Silicon and Intel Macs running macOS 14 or later. It is signed with Developer ID and notarized by Apple. You can also build from source below.
 
+Allow Location Services when prompted so HUD can read network names and scan for nearby access points. To change your choice, open System Settings → Privacy & Security → Location Services → HUD.
+
 | History | Settings |
 |---------|----------|
 | ![History](assets/history-tab.png) | ![Settings](assets/settings.png) |
@@ -40,7 +42,7 @@ The universal app supports Apple Silicon and Intel Macs running macOS 14 or late
 - macOS notification toggles: weak signal, disconnect/reconnect, AP roaming
 
 ### General
-- Color-coded signal quality in menu bar (Excellent / Good / Fair / Poor)
+- Monochrome menu bar gauge that fills from the bottom as signal improves. An empty ring means disconnected.
 - Lives entirely in the menu bar (no Dock icon)
 - All settings persist across app restarts
 
@@ -77,7 +79,7 @@ This reads `project.yml` and produces `HUD.xcodeproj`.
 ```bash
 xcodebuild -project HUD.xcodeproj -scheme HUD -configuration Debug build \
   -derivedDataPath build/DerivedData \
-  CODE_SIGN_IDENTITY="-" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+  CODE_SIGN_IDENTITY="-"
 ```
 
 The app bundle is output to `build/DerivedData/Build/Products/Debug/HUD.app`.

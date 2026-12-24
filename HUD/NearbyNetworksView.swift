@@ -14,6 +14,9 @@ struct NearbyNetworksView: View {
                     .font(.headline)
                 Spacer()
                 if scanner.scanState == .scanning {
+                    Text("Scanning…")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                     ProgressView()
                         .controlSize(.small)
                 } else {
@@ -49,7 +52,12 @@ struct NearbyNetworksView: View {
                         }
                     }
                 }
-                .frame(maxHeight: 400)
+                .frame(height: 360)
+            } else if scanner.scanState == .completed {
+                Text("No networks found. Check Wi-Fi and Location Services, then scan again.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             } else if scanner.scanState == .idle {
                 Text("Tap Scan to discover nearby networks")
                     .font(.caption)
@@ -60,7 +68,7 @@ struct NearbyNetworksView: View {
 
             // Last scan timestamp
             if let time = scanner.lastScanTime {
-                Text("Last scan: \(time.formatted(date: .omitted, time: .standard))")
+                Text("\(scanner.networks.count) found · Last scan \(time.formatted(date: .omitted, time: .standard))")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }

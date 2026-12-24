@@ -46,3 +46,16 @@ import Testing
     #expect(data.isConnected)
     #expect(data.ssid == nil)
 }
+
+@Test func gaugeFillsFromBottom() {
+    let bounds = CGRect(x: 0, y: 0, width: 16, height: 16)
+    for (quality, rows) in [(SignalQuality.disconnected, 0), (.poor, 1), (.fair, 2),
+                            (.good, 3), (.excellent, 4)] {
+        let path = SignalGauge(level: quality.fillLevel).path(in: bounds)
+        for row in 0..<4 {
+            #expect(path.contains(CGPoint(x: 8, y: 14 - 4 * row)) == (row < rows))
+        }
+        #expect(path.contains(CGPoint(x: 0.8, y: 8)))
+        #expect(!path.contains(CGPoint(x: 1, y: 1)))
+    }
+}

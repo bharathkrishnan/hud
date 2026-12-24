@@ -13,7 +13,7 @@ xcodegen generate
 # Build
 xcodebuild -project HUD.xcodeproj -scheme HUD -configuration Debug build \
   -derivedDataPath build/DerivedData \
-  CODE_SIGN_IDENTITY="-" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+  CODE_SIGN_IDENTITY="-"
 
 # Run
 open build/DerivedData/Build/Products/Debug/HUD.app

@@ -2,13 +2,14 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="hud.svg" type="image/svg+xml">
 <title>HUD — Wi-Fi diagnostics for Mac</title>
 <meta name="description" content="Track Wi-Fi signal, gateway latency and nearby channels from the macOS menu bar.">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f6ef;color:#142f2c;font:17px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}main{width:min(1100px,90%);margin:auto}nav,footer,.row{display:flex;align-items:center;justify-content:space-between}nav{padding:24px 0;border-bottom:1px solid #cad5cc}a{color:inherit;text-underline-offset:4px}strong{font-size:23px;letter-spacing:-1px}header,article{display:grid;grid-template-columns:1.1fr 1fr;gap:6%;align-items:center;padding:70px 0}h1{font-size:clamp(46px,6vw,84px);line-height:1;letter-spacing:-.063em;margin:0 0 24px}p{max-width:470px;color:#425c56}small,code,.label{font:13px/1.7 ui-monospace,monospace}.label{text-transform:uppercase;letter-spacing:.1em}a.button,button{display:inline-block;background:#133c35;color:white;text-decoration:none;padding:13px 21px;border-radius:10px;font-weight:600;border:none;cursor:pointer;margin:12px 0}aside{background:repeating-radial-gradient(circle at 50% 58%,#aae3c0 0 2px,#bceccc 3px 40px);border-radius:32px;padding:55px 8%}.panel{max-width:345px;margin:auto;background:#12342f;color:#f5fff8;box-shadow:0 22px 36px #19453742;border-radius:18px;padding:24px}.panel b{font-size:42px;letter-spacing:-2px}.panel svg{display:block;width:100%;margin:15px 0 22px}.row{font-size:14px;border-top:1px solid #43605b;padding-top:12px}.dot{color:#92f7ac}article{grid-template-columns:repeat(3,1fr);align-items:start;border-top:1px solid #cad5cc;padding:38px 0}h2{font-size:25px;letter-spacing:-1px;margin:0}section{padding:30px;background:#e2eade;border-radius:20px}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}footer{padding:32px 0;font-size:14px}button{font-size:14px}header small{display:block} @media(max-width:760px){header,article{grid-template-columns:1fr;gap:24px;padding:36px 0}section{padding:18px}.panel{padding:18px}article p{margin:6px 0}}
 </style>
 <main>
-<nav><strong>◒ &nbsp;HUD</strong><a href="https://github.com/bharathkrishnan/hud">GitHub ↗</a></nav>
+<nav><strong style="display:flex;align-items:center;gap:8px"><img src="hud.svg" width="42" height="42" alt="">HUD</strong><a href="https://github.com/bharathkrishnan/hud">GitHub ↗</a></nav>
 <header>
 <div><h1>How’s your<br>Wi-Fi?</h1>
 <p>Check signal strength, spot a busy channel, and see how quickly your router responds. HUD lives in your Mac’s menu bar.</p>
@@ -32,7 +33,8 @@
 brew install --cask bharathkrishnan/hud/hud</code></pre>
 <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('brew').textContent).then(()=>this.textContent='Copied',()=>this.textContent='Select and copy the commands above')">Copy commands</button>
 <p>Or <a href="https://github.com/bharathkrishnan/hud/releases/latest">download the universal ZIP</a>, unzip it and drag HUD into Applications.</p>
-<small>Signed with Developer ID · Notarized by Apple</small>
+<p>Allow Location Services to see Wi-Fi names and nearby networks.</p>
+<small>HUD 1.0.1 · Signed with Developer ID · Notarized by Apple</small>
 </section>
 <footer>HUD for macOS <a href="https://github.com/bharathkrishnan/hud/issues">Report an issue ↗</a></footer>
 </main></html>

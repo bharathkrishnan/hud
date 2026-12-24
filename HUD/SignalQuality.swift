@@ -1,7 +1,7 @@
 import SwiftUI
 import CoreWLAN
 
-enum SignalQuality: String {
+enum SignalQuality: String, CaseIterable {
     case excellent = "Excellent"
     case good = "Good"
     case fair = "Fair"
@@ -32,11 +32,13 @@ enum SignalQuality: String {
         }
     }
 
-    var icon: String {
+    var fillLevel: CGFloat {
         switch self {
-        case .excellent, .good, .fair: return "wifi"
-        case .poor: return "wifi.exclamationmark"
-        case .disconnected: return "wifi.slash"
+        case .excellent: 1
+        case .good: 0.75
+        case .fair: 0.5
+        case .poor: 0.25
+        case .disconnected: 0
         }
     }
 }

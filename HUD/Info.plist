@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <key>CFBundleIconFile</key>
+    <string>HUD.icns</string>
     <key>CFBundleName</key>
     <string>HUD</string>
     <key>CFBundleDisplayName</key>
@@ -20,7 +22,9 @@
     <string>$(MACOSX_DEPLOYMENT_TARGET)</string>
     <key>LSUIElement</key>
     <true/>
+    <key>NSLocationUsageDescription</key>
+    <string>HUD uses Location Services to show Wi-Fi network names, access point identifiers and nearby networks.</string>
     <key>NSLocationWhenInUseUsageDescription</key>
-    <string>HUD needs location access to read the current WiFi network name (SSID) and access point (BSSID).</string>
+    <string>HUD uses Location Services to show Wi-Fi network names, access point identifiers and nearby networks.</string>
 </dict>
 </plist>
