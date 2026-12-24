@@ -2,7 +2,16 @@
 
 A lightweight macOS menu bar utility that continuously monitors your WiFi connection and displays useful diagnostics at a glance.
 
-[Website](https://bharathkrishnan.github.io/hud/)
+[Website](https://bharathkrishnan.github.io/hud/) · [Download HUD for macOS](https://github.com/bharathkrishnan/hud/releases/latest)
+
+## Install with Homebrew
+
+```sh
+brew tap bharathkrishnan/hud https://github.com/bharathkrishnan/hud.git
+brew install --cask bharathkrishnan/hud/hud
+```
+
+The universal app supports Apple Silicon and Intel Macs running macOS 14 or later. It is signed with Developer ID and notarized by Apple. You can also build from source below.
 
 | History | Settings |
 |---------|----------|

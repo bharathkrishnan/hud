@@ -25,6 +25,14 @@
 <article><div><h2>Catch a drop</h2><p>Review five minutes of signal history. Open HUD to measure latency to your gateway.</p></div>
 <div><h2>Find a quieter channel</h2><p>Scan nearby access points and compare channel use across 2.4, 5 and 6 GHz.</p></div>
 <div><h2>Know when you roam</h2><p>Choose alerts for weak signal, disconnections and switches between access points.</p></div></article>
-<section id="install"><h2>Build HUD from source</h2><p>Homebrew and direct downloads are pending Apple signing.</p><a href="https://github.com/bharathkrishnan/hud#build">Build instructions ↗</a></section>
+<section id="install">
+<h2>Install HUD with Homebrew</h2>
+<p>Run both commands in Terminal, then open HUD from Applications.</p>
+<pre><code id="brew">brew tap bharathkrishnan/hud https://github.com/bharathkrishnan/hud.git
+brew install --cask bharathkrishnan/hud/hud</code></pre>
+<button type="button" onclick="navigator.clipboard.writeText(document.getElementById('brew').textContent).then(()=>this.textContent='Copied',()=>this.textContent='Select and copy the commands above')">Copy commands</button>
+<p>Or <a href="https://github.com/bharathkrishnan/hud/releases/latest">download the universal ZIP</a>, unzip it and drag HUD into Applications.</p>
+<small>Signed with Developer ID · Notarized by Apple</small>
+</section>
 <footer>HUD for macOS <a href="https://github.com/bharathkrishnan/hud/issues">Report an issue ↗</a></footer>
 </main></html>
