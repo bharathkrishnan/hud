@@ -1,0 +1,31 @@
+name: HUD
+options:
+  bundleIdPrefix: com.bkrishnan
+  deploymentTarget:
+    macOS: "14.0"
+  xcodeVersion: "27.0"
+  minimumXcodeGenVersion: "2.38"
+
+targets:
+  HUD:
+    type: application
+    platform: macOS
+    sources:
+      - HUD
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bkrishnan.hud
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "6.0"
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+        INFOPLIST_FILE: HUD/Info.plist
+        CODE_SIGN_ENTITLEMENTS: HUD/HUD.entitlements
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual
+        GENERATE_INFOPLIST_FILE: false
+    dependencies:
+      - sdk: Charts.framework
+      - sdk: UserNotifications.framework
+    entitlements:
+      path: HUD/HUD.entitlements
