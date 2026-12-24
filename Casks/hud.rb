@@ -7,7 +7,7 @@ cask "hud" do
   desc "Wi-Fi diagnostics for the macOS menu bar"
   homepage "https://bharathkrishnan.github.io/hud/"
 
-  depends_on macos: ">= :sonoma"
+  depends_on macos: :sonoma
 
   app "HUD.app"
 
