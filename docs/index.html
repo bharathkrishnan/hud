@@ -4,115 +4,242 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="hud.svg" type="image/svg+xml">
-<title>HUD — A heads-up display for your Wi-Fi</title>
-<meta name="description" content="Check signal strength, scan nearby Wi-Fi channels and see how quickly your router responds. HUD runs in the macOS menu bar.">
+<title>HUD — Wi-Fi monitor for the macOS menu bar</title>
+<meta name="description" content="Signal strength, gateway latency, nearby channels, and 5-minute history in the macOS menu bar.">
+<meta property="og:title" content="HUD — Wi-Fi monitor for the macOS menu bar">
+<meta property="og:description" content="Signal strength, gateway latency, nearby channels, and 5-minute history in the macOS menu bar.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bharathkrishnan.github.io/hud/">
+<meta property="og:image" content="https://bharathkrishnan.github.io/hud/status.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
+:root {
+  --bg: #f9faf8;
+  --surface: #f1f4f1;
+  --fg: #11241f;
+  --muted: #4a635b;
+  --line: #d6dfd9;
+  --accent: #123e35;
+  --accent-hover: #1e594d;
+  --code-bg: #11241f;
+  --code-fg: #dff7ea;
+  --shot-shadow: 0 0 0 1px rgba(17, 36, 31, .12), 0 10px 24px -12px rgba(17, 36, 31, .28);
+  --bar-bg: rgba(255, 255, 255, .85);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1513;
+    --surface: #161f1c;
+    --fg: #e9f2ee;
+    --muted: #98aea6;
+    --line: #25332e;
+    --accent: #3cb982;
+    --accent-hover: #52ca95;
+    --code-bg: #161f1c;
+    --code-fg: #d6f5e4;
+    --shot-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 14px 28px -12px rgba(0, 0, 0, .65);
+    --bar-bg: rgba(28, 38, 34, .9);
+  }
+}
 * { box-sizing: border-box }
-body { margin: 0; background: #f8faf6; color: #122f2a; font: 17px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif }
-main { width: min(1140px,92%); margin: auto }
-nav, footer, .brand, .actions, .install-heading { display: flex; align-items: center; gap: 22px }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main { width: min(1100px, 92%); margin: auto }
+nav, footer, .brand, .actions, .install-heading { display: flex; align-items: center; gap: 20px }
 nav, footer, .install-heading { justify-content: space-between }
 nav, footer { padding: 22px 0; font-size: 15px }
-.brand { font-size: 24px; letter-spacing: -1px; gap: 7px; margin-left: -5px }
+.brand { font-size: 21px; font-weight: 600; letter-spacing: -.03em; gap: 8px; text-decoration: none }
 a { color: inherit; text-underline-offset: 4px }
 a:hover { text-decoration-thickness: 2px }
-header { border-top: 1px solid #cad9d1; padding: 48px 0 42px; display: flex; align-items: center; justify-content: space-between; gap: 32px }
+header {
+  border-top: 1px solid var(--line);
+  padding: 52px 0 44px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 36px;
+}
 h1, h2, h3, p { margin: 0 }
-h1 { font-size: clamp(42px,5vw,70px); letter-spacing: -.06em; line-height: 1.04; text-wrap: balance }
-header p { max-width: 600px; margin-top: 16px; font-size: 19px; color: #39584f; text-wrap: pretty }
+h1 {
+  font-size: clamp(36px, 4.6vw, 58px);
+  font-weight: 650;
+  letter-spacing: -.045em;
+  line-height: 1.06;
+  max-width: 15ch;
+}
+header p {
+  max-width: 520px;
+  margin-top: 16px;
+  font-size: 18px;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.menubar {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 5px 12px;
+  background: var(--bar-bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+.menubar .hud-item { display: inline-flex; align-items: center; gap: 6px }
+.menubar .sep { color: var(--line) }
+.menubar .dim { color: var(--muted) }
 .download { flex: none }
 .actions { gap: 16px; font-size: 15px }
-.primary, button { background: #123e35; color: white; border: none; cursor: pointer; border-radius: 10px; font: inherit; font-weight: 600; padding: 13px 20px; text-decoration: none }
-.primary:hover, button:hover { background: #235c50 }
-small { display: block; margin-top: 10px; font-size: 13px; color: #46635a }
-.gallery { padding: 30px; background: linear-gradient(130deg,#d1e9db,#c3e7d9 42%,#dcebe8); border-radius: 26px }
-.shots { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 26px }
+.primary, button {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  padding: 11px 18px;
+  text-decoration: none;
+}
+@media (prefers-color-scheme: dark) {
+  .primary, button { color: #091712 }
+}
+.primary:hover, button:hover { background: var(--accent-hover) }
+small { display: block; margin-top: 10px; font-size: 13px; color: var(--muted) }
+.shots {
+  border-top: 1px solid var(--line);
+  padding: 40px 0 12px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
 figure { margin: 0 }
-figcaption { margin-bottom: 19px; color: #33574f; font-size: 15px; text-wrap: pretty }
-h3 { margin-bottom: 5px; color: #122f2a; font-size: 22px; letter-spacing: -.04em }
-.shots img { display: block; width: 100%; height: auto; border-radius: 19px; box-shadow: 0 0 0 1px #22463824,0 12px 26px -10px #163b3940 }
-#install { max-width: 800px; margin: 52px auto; scroll-margin: 28px }
-h2 { font-size: 28px; letter-spacing: -.04em; line-height: 1.15 }
-button { font-size: 14px; padding: 9px 16px }
-pre { padding: 20px; color: #d8ffe6; background: #102f29; border-radius: 14px; white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.75 ui-monospace,monospace }
-#install p { color: #39584f; margin-top: 10px }
-footer { border-top: 1px solid #cad9d1 }
-@media(min-width:791px) {
+figcaption { margin-bottom: 18px; color: var(--muted); font-size: 15px; text-wrap: pretty }
+h3 { margin-bottom: 4px; color: var(--fg); font-size: 19px; font-weight: 600; letter-spacing: -.02em }
+.shots img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  box-shadow: var(--shot-shadow);
+}
+#install {
+  border-top: 1px solid var(--line);
+  margin: 44px 0 48px;
+  padding-top: 40px;
+  scroll-margin: 28px;
+}
+.install-inner { max-width: 720px }
+h2 { font-size: 24px; font-weight: 600; letter-spacing: -.03em; line-height: 1.2 }
+button { font-size: 13px; padding: 8px 14px }
+pre {
+  margin: 16px 0 0;
+  padding: 18px 20px;
+  color: var(--code-fg);
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 14px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+#install p { color: var(--muted); margin-top: 12px; font-size: 15px }
+footer { border-top: 1px solid var(--line); color: var(--muted) }
+footer .links { display: flex; gap: 20px }
+@media (min-width: 791px) {
   .shots { row-gap: 18px }
   figure { display: grid; grid-template-rows: subgrid; grid-row: span 2; align-items: start }
   figcaption { margin: 0 }
 }
-@media(max-width:980px) {
-  header { align-items: start; flex-direction: column; gap: 22px; padding: 34px 0 }
-  .gallery { padding: 20px }
-  .shots { gap: 14px }
+@media (max-width: 980px) {
+  header { align-items: flex-start; flex-direction: column; gap: 24px; padding: 36px 0 }
+  .shots { gap: 18px }
 }
-@media(max-width:790px) {
-  main { max-width: 490px }
-  .shots { grid-template-columns: 1fr; gap: 32px }
+@media (max-width: 790px) {
+  main { max-width: 480px }
+  .shots { grid-template-columns: 1fr; gap: 36px; padding-top: 32px }
   .shots img { max-width: 360px; margin: auto }
-  .gallery { border-radius: 18px; padding: 18px 14px }
   figcaption { max-width: 360px; margin: 0 auto 14px }
   .actions { flex-wrap: wrap }
-  .primary { padding: 11px 14px }
-  header p { font-size: 17px }
-  h2 { font-size: 22px }
-  #install { margin: 32px auto }
-  pre { padding: 15px; font-size: 13px }
+  header p { font-size: 16px }
+  h2 { font-size: 21px }
+  pre { padding: 14px 16px; font-size: 13px }
 }
 </style>
 </head>
 <body>
 <main>
 <nav>
-  <strong class="brand"><img src="hud.svg" width="46" height="46" alt="">HUD</strong>
+  <a class="brand" href="#"><img src="hud.svg" width="32" height="32" alt="">HUD</a>
   <a href="https://github.com/bharathkrishnan/hud">GitHub ↗</a>
 </nav>
 <header>
   <div>
-    <h1>A heads-up display for your Wi-Fi</h1>
-    <p>HUD shows your Mac’s signal strength at a glance. Click the circle to check your connection or scan nearby networks.</p>
+    <div class="menubar" aria-hidden="true">
+      <span class="hud-item">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+          <path fill-rule="evenodd" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1.4a5.6 5.6 0 1 1 0 11.2A5.6 5.6 0 0 1 8 2.4Z"/>
+          <path d="M3.6 8.2a4.4 4.4 0 0 0 8.8 0v-.2H3.6v.2Z"/>
+        </svg>
+        -46 dBm
+      </span>
+      <span class="sep">|</span>
+      <span class="dim">Fri 9:41 AM</span>
+    </div>
+    <h1>Wi-Fi diagnostics in your menu bar</h1>
+    <p>See signal strength, gateway latency, nearby channels, and five-minute history without opening Terminal or Wireless Diagnostics.</p>
   </div>
   <div class="download">
     <div class="actions">
-      <a class="primary" href="https://github.com/bharathkrishnan/hud/releases/latest">Download for Mac</a>
+      <a class="primary" href="https://github.com/bharathkrishnan/hud/releases/download/v1.4.0/HUD-1.4.0.zip">Download for Mac</a>
       <a href="#install">Homebrew</a>
     </div>
-    <small>macOS 14 or later · Apple Silicon and Intel</small>
+    <small>v1.4.0 · macOS 14+ · Apple Silicon &amp; Intel</small>
   </div>
 </header>
-<section class="gallery" aria-label="HUD screenshots">
-  <div class="shots">
-    <figure>
-      <figcaption><h3>Status</h3>See which access point your Mac is using and how quickly your router responds.</figcaption>
-      <a href="status.png"><img src="status.png" width="720" height="1106" alt="Status shows Maple House connected through Living Room on channel 36."></a>
-    </figure>
-    <figure>
-      <figcaption><h3>Networks</h3>Deep Scan combines three scans. Group radios by device and give each access point a name.</figcaption>
-      <a href="networks.png"><img src="networks.png" width="720" height="1132" alt="The Networks tab groups four radios under Living Room and Upstairs."></a>
-    </figure>
-    <figure>
-      <figcaption><h3>History</h3>Look back five minutes to see whether a drop in signal lined up with a spike in latency.</figcaption>
-      <a href="history.png"><img src="history.png" width="720" height="856" alt="Signal strength falls as gateway latency rises in the middle of the graph."></a>
-    </figure>
-  </div>
+<section class="shots" aria-label="HUD screenshots">
+  <figure>
+    <figcaption><h3>Status</h3>Signal, SNR, gateway latency, channel width, and IP details. Click any row to copy it.</figcaption>
+    <a href="status.png"><img src="status.png" width="720" height="1106" alt="Status shows Maple House connected through Living Room on channel 36."></a>
+  </figure>
+  <figure>
+    <figcaption><h3>Networks</h3>Deep Scan merges three passes. Group radios by device, name access points, and inspect channel congestion.</figcaption>
+    <a href="networks.png"><img src="networks.png" width="720" height="1132" alt="The Networks tab groups four radios under Living Room and Upstairs."></a>
+  </figure>
+  <figure>
+    <figcaption><h3>History</h3>Five minutes of RSSI and gateway latency with hover scrubbing and your weak-signal threshold marked.</figcaption>
+    <a href="history.png"><img src="history.png" width="720" height="856" alt="Signal strength falls as gateway latency rises in the middle of the graph."></a>
+  </figure>
 </section>
 <section id="install">
-  <div class="install-heading">
-    <h2>Install with Homebrew</h2>
-    <button type="button" id="copy">Copy commands</button>
-  </div>
-  <pre><code id="brew">brew tap bharathkrishnan/hud https://github.com/bharathkrishnan/hud.git
+  <div class="install-inner">
+    <div class="install-heading">
+      <h2>Install with Homebrew</h2>
+      <button type="button" id="copy">Copy commands</button>
+    </div>
+    <pre><code id="brew">brew tap bharathkrishnan/hud https://github.com/bharathkrishnan/hud.git
 brew install --cask bharathkrishnan/hud/hud</code></pre>
-  <p>Run both commands in Terminal. If you downloaded the ZIP instead, unzip it and drag HUD into Applications.</p>
-  <p>Open HUD and allow Location Services so macOS can share Wi-Fi names and nearby networks with the app.</p>
+    <p>Or download the ZIP above, unzip it, and move HUD to Applications. Allow Location Services when prompted so macOS can share Wi-Fi names and nearby networks.</p>
+  </div>
 </section>
 <footer>
-  <a href="https://github.com/bharathkrishnan/hud/releases">Release notes</a>
+  <div class="links">
+    <a href="https://github.com/bharathkrishnan/hud/releases">Release notes</a>
+    <a href="https://github.com/bharathkrishnan/hud">Source</a>
+  </div>
 </footer>
 </main>
 <script>
 const copy = document.getElementById('copy')
+let resetTimer
 copy.addEventListener('click', async () => {
   const commands = document.getElementById('brew')
   try {
@@ -122,7 +249,8 @@ copy.addEventListener('click', async () => {
     window.getSelection().selectAllChildren(commands)
     copy.textContent = 'Press ⌘C to copy'
   }
-  setTimeout(() => { copy.textContent = 'Copy commands' }, 2500)
+  clearTimeout(resetTimer)
+  resetTimer = setTimeout(() => { copy.textContent = 'Copy commands' }, 2500)
 })
 </script>
 </body>
