@@ -26,5 +26,11 @@
     <string>HUD uses Location Services to show Wi-Fi network names, access point identifiers and nearby networks.</string>
     <key>NSLocationWhenInUseUsageDescription</key>
     <string>HUD uses Location Services to show Wi-Fi network names, access point identifiers and nearby networks.</string>
+    <key>SUFeedURL</key>
+    <string>https://bharathkrishnan.github.io/hud/appcast.xml</string>
+    <key>SUPublicEDKey</key>
+    <string>G8DvMdO8uh3O8pOAf5sCe+UsHWKKOQobRyfWMIQ6n0A=</string>
+    <key>SUEnableAutomaticChecks</key>
+    <true/>
 </dict>
 </plist>

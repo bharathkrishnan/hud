@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>HUD Updates</title>
+    <link>https://bharathkrishnan.github.io/hud/</link>
+    <description>Most recent updates to HUD for macOS.</description>
+    <language>en</language>
+    <item>
+      <title>Version 1.3.0</title>
+      <pubDate>Fri, 25 Dec 2026 13:26:00 +0000</pubDate>
+      <sparkle:version>5</sparkle:version>
+      <sparkle:shortVersionString>1.3.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[
+        <ul>
+          <li>Added automatic in-app updates via Sparkle with a Check for Updates button and automatic check toggle in Settings.</li>
+          <li>Updated bundle identifier to <code>com.bharathkrishnan.hud</code> with automatic one-time migration of existing preferences, access point aliases, and device groupings.</li>
+        </ul>
+      ]]></description>
+      <enclosure
+        url="https://github.com/bharathkrishnan/hud/releases/download/v1.3.0/HUD-1.3.0.zip"
+        sparkle:edSignature="GMqARJBFncGwRgOTeS4ru7FWtXCLnvHvz4cDZ0iJmAV8Cd9jQip3pN/y+l7MQMDK76sM3r5Wp3dMqhJ3GzjqAw=="
+        length="2744705"
+        type="application/octet-stream" />
+    </item>
+  </channel>
+</rss>

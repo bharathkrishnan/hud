@@ -51,6 +51,7 @@ Allow Location Services when prompted so HUD can read network names and scan for
 - Optional menu bar readout (Icon only, RSSI, SNR, or Tx Rate)
 - Adjustable weak signal threshold (-90 to -50 dBm)
 - Launch at login toggle
+- Automatic in-app updates via [Sparkle](https://sparkle-project.org/) (with manual Check for Updates)
 - macOS notification toggles: weak signal (with hysteresis), disconnect/reconnect, AP roaming
 
 

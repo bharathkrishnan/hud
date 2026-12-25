@@ -192,3 +192,31 @@ import Testing
     #expect(LatencyMonitor.parseLatency(from: "Request timeout for icmp_seq 0") == nil)
     #expect(await LatencyMonitor.measure(gateway: "not-an-ip") == nil)
 }
+
+@Test func bundleIDMigrationCopiesLegacyPreferencesOnce() throws {
+    let legacySuite = "HUDTests.legacy.\(UUID())"
+    let currentSuite = "HUDTests.current.\(UUID())"
+    let legacy = try #require(UserDefaults(suiteName: legacySuite))
+    let current = try #require(UserDefaults(suiteName: currentSuite))
+    defer {
+        legacy.removePersistentDomain(forName: legacySuite)
+        current.removePersistentDomain(forName: currentSuite)
+    }
+
+    legacy.set(5.0, forKey: "pollingInterval")
+    legacy.set(["02:00:00:00:00:ab": "Office"], forKey: "accessPointAliases")
+    current.set(-65, forKey: "rssiThreshold")
+    legacy.set(-80, forKey: "rssiThreshold")
+
+    BundleIDMigration.migrateIfNeeded(from: legacySuite, to: current, currentSuite: currentSuite)
+    #expect(current.double(forKey: "pollingInterval") == 5.0)
+    #expect((current.dictionary(forKey: "accessPointAliases") as? [String: String]) == ["02:00:00:00:00:ab": "Office"])
+    #expect(current.integer(forKey: "rssiThreshold") == -65)
+    #expect(current.bool(forKey: BundleIDMigration.completedKey))
+
+    // Subsequent runs do not re-copy
+    legacy.set(10.0, forKey: "pollingInterval")
+    current.removeObject(forKey: "pollingInterval")
+    BundleIDMigration.migrateIfNeeded(from: legacySuite, to: current, currentSuite: currentSuite)
+    #expect(current.persistentDomain(forName: currentSuite)?["pollingInterval"] == nil)
+}

@@ -3,6 +3,7 @@ import ServiceManagement
 
 struct SettingsView: View {
     @Bindable var settings: AppSettings
+    @Bindable var updater: UpdateController
     var onDismiss: () -> Void
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
@@ -90,6 +91,25 @@ struct SettingsView: View {
                 .font(.callout)
             Toggle("AP roaming", isOn: $settings.notifyOnRoaming)
                 .font(.callout)
+
+            Divider()
+
+            SectionHeader(title: "Updates")
+
+            Toggle("Check for updates automatically", isOn: $updater.automaticallyChecksForUpdates)
+                .font(.callout)
+
+            HStack {
+                Text("Version \(updater.versionString)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button("Check for Updates…") {
+                    updater.checkForUpdates()
+                }
+                .controlSize(.small)
+                .disabled(!updater.canCheckForUpdates)
+            }
         }
         .onAppear {
             launchAtLogin = SMAppService.mainApp.status == .enabled

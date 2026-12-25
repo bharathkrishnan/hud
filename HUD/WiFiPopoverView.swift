@@ -10,6 +10,7 @@ enum PopoverTab: String, CaseIterable {
 
 struct WiFiPopoverView: View {
     var monitor: WiFiMonitor
+    var updater: UpdateController
     @State private var selectedTab: PopoverTab = .status
     @State private var showSettings = false
     @State private var copiedSummary = false
@@ -25,7 +26,7 @@ struct WiFiPopoverView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             if showSettings {
-                SettingsView(settings: monitor.settings) {
+                SettingsView(settings: monitor.settings, updater: updater) {
                     showSettings = false
                 }
             } else {
