@@ -1,37 +1,55 @@
 import Foundation
 
+enum MenuBarDisplay: String, CaseIterable, Identifiable {
+    case iconOnly = "Icon only"
+    case rssi = "RSSI"
+    case snr = "SNR"
+    case txRate = "Tx Rate"
+
+    var id: String { rawValue }
+}
+
 @Observable
 final class AppSettings {
+    private let defaults: UserDefaults
+
     var pollingInterval: Double {
-        didSet { UserDefaults.standard.set(pollingInterval, forKey: "pollingInterval") }
+        didSet { defaults.set(pollingInterval, forKey: "pollingInterval") }
     }
     var rssiThreshold: Int {
-        didSet { UserDefaults.standard.set(rssiThreshold, forKey: "rssiThreshold") }
+        didSet { defaults.set(rssiThreshold, forKey: "rssiThreshold") }
     }
     var notifyOnWeakSignal: Bool {
-        didSet { UserDefaults.standard.set(notifyOnWeakSignal, forKey: "notifyOnWeakSignal") }
+        didSet { defaults.set(notifyOnWeakSignal, forKey: "notifyOnWeakSignal") }
     }
     var notifyOnDisconnect: Bool {
-        didSet { UserDefaults.standard.set(notifyOnDisconnect, forKey: "notifyOnDisconnect") }
+        didSet { defaults.set(notifyOnDisconnect, forKey: "notifyOnDisconnect") }
     }
     var notifyOnRoaming: Bool {
-        didSet { UserDefaults.standard.set(notifyOnRoaming, forKey: "notifyOnRoaming") }
+        didSet { defaults.set(notifyOnRoaming, forKey: "notifyOnRoaming") }
+    }
+    var menuBarDisplay: MenuBarDisplay {
+        didSet { defaults.set(menuBarDisplay.rawValue, forKey: "menuBarDisplay") }
     }
 
-    init() {
-        let defaults: [String: Any] = [
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        let initial: [String: Any] = [
             "pollingInterval": 2.0,
             "rssiThreshold": -75,
             "notifyOnWeakSignal": true,
             "notifyOnDisconnect": true,
             "notifyOnRoaming": false,
+            "menuBarDisplay": MenuBarDisplay.iconOnly.rawValue,
         ]
-        UserDefaults.standard.register(defaults: defaults)
+        defaults.register(defaults: initial)
 
-        pollingInterval = UserDefaults.standard.double(forKey: "pollingInterval")
-        rssiThreshold = UserDefaults.standard.integer(forKey: "rssiThreshold")
-        notifyOnWeakSignal = UserDefaults.standard.bool(forKey: "notifyOnWeakSignal")
-        notifyOnDisconnect = UserDefaults.standard.bool(forKey: "notifyOnDisconnect")
-        notifyOnRoaming = UserDefaults.standard.bool(forKey: "notifyOnRoaming")
+        pollingInterval = defaults.double(forKey: "pollingInterval")
+        rssiThreshold = defaults.integer(forKey: "rssiThreshold")
+        notifyOnWeakSignal = defaults.bool(forKey: "notifyOnWeakSignal")
+        notifyOnDisconnect = defaults.bool(forKey: "notifyOnDisconnect")
+        notifyOnRoaming = defaults.bool(forKey: "notifyOnRoaming")
+        let rawDisplay = defaults.string(forKey: "menuBarDisplay") ?? MenuBarDisplay.iconOnly.rawValue
+        menuBarDisplay = MenuBarDisplay(rawValue: rawDisplay) ?? .iconOnly
     }
 }

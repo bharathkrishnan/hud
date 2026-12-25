@@ -9,16 +9,19 @@ struct NearbyNetwork: Identifiable {
     let rssi: Int
     let channelNumber: Int
     let channelBand: CWChannelBand
+    let channelWidth: CWChannelWidth
     let security: String
     var details: RadioDetails?
 
     init(ssid: String?, bssid: String?, rssi: Int, channelNumber: Int,
-         channelBand: CWChannelBand, security: String, details: RadioDetails? = nil) {
+         channelBand: CWChannelBand, channelWidth: CWChannelWidth = .widthUnknown,
+         security: String, details: RadioDetails? = nil) {
         self.ssid = ssid == "" ? nil : ssid
         self.bssid = Self.address(bssid)
         self.rssi = rssi
         self.channelNumber = channelNumber
         self.channelBand = channelBand
+        self.channelWidth = channelWidth
         self.security = security
         self.details = details
     }
@@ -28,6 +31,7 @@ struct NearbyNetwork: Identifiable {
         self.init(ssid: network.ssid, bssid: network.bssid, rssi: network.rssiValue,
                   channelNumber: channel?.channelNumber ?? 0,
                   channelBand: channel?.channelBand ?? .bandUnknown,
+                  channelWidth: channel?.channelWidth ?? .widthUnknown,
                   security: Self.detectSecurity(network), details: RadioDetails(network))
     }
 

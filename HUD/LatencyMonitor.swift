@@ -11,9 +11,21 @@ enum LatencyMonitor {
         return .red
     }
 
-    static func runPing(gateway: String) -> Double? {
+    static func parseLatency(from output: String) -> Double? {
+        let nsRange = NSRange(output.startIndex..., in: output)
+        guard let match = latencyRegex.firstMatch(in: output, range: nsRange),
+            let range = Range(match.range(at: 1), in: output)
+        else {
+            return nil
+        }
+        return Double(output[range])
+    }
+
+    static func measure(gateway: String) async -> Double? {
         var address = in_addr()
         guard inet_pton(AF_INET, gateway, &address) == 1 else { return nil }
+        guard !Task.isCancelled else { return nil }
+
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/sbin/ping")
         process.arguments = ["-n", "-c", "1", "-W", "1000", gateway]
@@ -22,24 +34,30 @@ enum LatencyMonitor {
         process.standardOutput = pipe
         process.standardError = FileHandle.nullDevice
 
-        do {
-            try process.run()
-        } catch {
-            return nil
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                DispatchQueue.global(qos: .utility).async {
+                    do {
+                        try process.run()
+                    } catch {
+                        continuation.resume(returning: nil)
+                        return
+                    }
+                    // Read stdout BEFORE waitUntilExit to prevent pipe buffer deadlock
+                    let data = pipe.fileHandleForReading.readDataToEndOfFile()
+                    process.waitUntilExit()
+                    guard !Task.isCancelled,
+                          let output = String(data: data, encoding: .utf8) else {
+                        continuation.resume(returning: nil)
+                        return
+                    }
+                    continuation.resume(returning: parseLatency(from: output))
+                }
+            }
+        } onCancel: {
+            if process.isRunning {
+                process.terminate()
+            }
         }
-
-        // Read stdout BEFORE waitUntilExit to prevent pipe buffer deadlock
-        let data = pipe.fileHandleForReading.readDataToEndOfFile()
-        process.waitUntilExit()
-
-        guard let output = String(data: data, encoding: .utf8) else { return nil }
-
-        let nsRange = NSRange(output.startIndex..., in: output)
-        guard let match = Self.latencyRegex.firstMatch(in: output, range: nsRange),
-            let range = Range(match.range(at: 1), in: output)
-        else {
-            return nil
-        }
-        return Double(output[range])
     }
 }

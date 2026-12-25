@@ -25,6 +25,7 @@ Allow Location Services when prompted so HUD can read network names and scan for
 - **Signal**: RSSI, Noise, SNR, Gateway Latency (color-coded)
 - **Connection**: Tx Rate, Band, Channel, Width, WiFi Standard through Wi-Fi 7, Security
 - **Network**: BSSID, Local IP, Gateway
+- Click any row to copy its value, or use the footer button to copy a full diagnostics summary.
 
 ### Networks Tab
 - Click a radio’s chevron to see its registered organization, advertised model when available, highest reported Wi-Fi standard and channel width. HUD shows an inferred vendor when exactly one related public BSSID on another network matches the channel, band and signal within 6 dB.
@@ -38,17 +39,19 @@ Allow Location Services when prompted so HUD can read network names and scan for
 - Status and roaming alerts use the radio alias first, then the saved device name. Names stay on your Mac.
 - Shared names do not prove that access points belong to the same mesh. Counts reflect scanned BSSIDs, not physical devices.
 - Channel congestion bar chart (2.4 GHz in blue, 5 GHz in green, 6 GHz in purple)
-- Smart channel recommendations accounting for 2.4 GHz overlap
+- Smart channel recommendations accounting for 2.4 GHz overlap, 5 GHz channel width and non-DFS preference, and 6 GHz Preferred Scanning Channels (PSC)
 
 ### History Tab
-- RSSI signal strength graph over time (rolling 5-minute window)
+- RSSI signal strength graph over time (rolling 5-minute window) with weak-signal threshold guide and hover scrubbing
 - Gateway latency samples while the popover is open. Background polling records signal every 30 seconds.
 - Min / Avg / Max signal statistics
 
 ### Settings
 - Configurable refresh interval (1s / 2s / 5s / 10s)
+- Optional menu bar readout (Icon only, RSSI, SNR, or Tx Rate)
 - Adjustable weak signal threshold (-90 to -50 dBm)
-- macOS notification toggles: weak signal, disconnect/reconnect, AP roaming
+- Launch at login toggle
+- macOS notification toggles: weak signal (with hysteresis), disconnect/reconnect, AP roaming
 
 
 ## Requirements

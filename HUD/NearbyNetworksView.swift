@@ -37,6 +37,8 @@ struct NearbyNetworksView: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.small)
+                    .keyboardShortcut("r", modifiers: .command)
+                    .help("Scan nearby networks (⌘R)")
                 }
             }
 

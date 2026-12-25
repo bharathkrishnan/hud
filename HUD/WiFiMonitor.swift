@@ -1,5 +1,19 @@
 import Foundation
 import CoreLocation
+import CoreWLAN
+
+private final class WiFiEventBridge: NSObject, CWEventDelegate, Sendable {
+    private let onChange: @Sendable () -> Void
+
+    init(onChange: @escaping @Sendable () -> Void) {
+        self.onChange = onChange
+    }
+
+    func ssidDidChangeForWiFiInterface(withName interfaceName: String) { onChange() }
+    func bssidDidChangeForWiFiInterface(withName interfaceName: String) { onChange() }
+    func linkDidChangeForWiFiInterface(withName interfaceName: String) { onChange() }
+    func powerStateDidChangeForWiFiInterface(withName interfaceName: String) { onChange() }
+}
 
 @MainActor
 @Observable
@@ -24,6 +38,7 @@ final class WiFiMonitor: NSObject, @preconcurrency CLLocationManagerDelegate {
     @ObservationIgnored private var refreshing = false
     @ObservationIgnored private var pendingRefresh = false
     @ObservationIgnored private var pingTask: Task<Void, Never>?
+    @ObservationIgnored private var eventBridge: WiFiEventBridge?
     private(set) var locationStatus: CLAuthorizationStatus = .notDetermined
     private let locationManager = CLLocationManager()
     @ObservationIgnored private var pollingTask: Task<Void, Never>?
@@ -35,12 +50,32 @@ final class WiFiMonitor: NSObject, @preconcurrency CLLocationManagerDelegate {
         locationStatus = locationManager.authorizationStatus
         requestLocationPermission()
         notificationManager.requestPermission()
+        startEventMonitoring()
         refresh()
         startPolling()
     }
 
     isolated deinit {
         pollingTask?.cancel()
+        pingTask?.cancel()
+        try? CWWiFiClient.shared().stopMonitoringAllEvents()
+        CWWiFiClient.shared().delegate = nil
+    }
+
+    // MARK: - CoreWLAN Events
+
+    private func startEventMonitoring() {
+        let bridge = WiFiEventBridge { [weak self] in
+            Task { @MainActor [weak self] in
+                self?.refresh()
+            }
+        }
+        eventBridge = bridge
+        let client = CWWiFiClient.shared()
+        client.delegate = bridge
+        for event: CWEventType in [.ssidDidChange, .bssidDidChange, .linkDidChange, .powerDidChange] {
+            try? client.startMonitoringEvent(with: event)
+        }
     }
 
     // MARK: - Location
@@ -122,9 +157,7 @@ final class WiFiMonitor: NSObject, @preconcurrency CLLocationManagerDelegate {
         guard isPopoverVisible, data.gateway != "—", pingTask == nil else { return }
         let gateway = data.gateway
         pingTask = Task { [weak self] in
-            let result = await Task.detached(priority: .utility) {
-                LatencyMonitor.runPing(gateway: gateway)
-            }.value
+            let result = await LatencyMonitor.measure(gateway: gateway)
             guard !Task.isCancelled, let self else { return }
             self.pingTask = nil
             self.data.latency = result

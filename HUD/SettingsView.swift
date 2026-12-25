@@ -1,8 +1,11 @@
 import SwiftUI
+import ServiceManagement
 
 struct SettingsView: View {
     @Bindable var settings: AppSettings
     var onDismiss: () -> Void
+    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var loginError: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -17,6 +20,9 @@ struct SettingsView: View {
                         .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Close Settings")
+                .help("Close Settings (Esc)")
+                .keyboardShortcut(.cancelAction)
             }
 
             Divider()
@@ -26,14 +32,29 @@ struct SettingsView: View {
                 Text("Refresh interval")
                     .font(.callout)
                 Spacer()
-                Picker("", selection: $settings.pollingInterval) {
+                Picker("Refresh interval", selection: $settings.pollingInterval) {
                     Text("1s").tag(1.0)
                     Text("2s").tag(2.0)
                     Text("5s").tag(5.0)
                     Text("10s").tag(10.0)
                 }
+                .labelsHidden()
                 .pickerStyle(.segmented)
                 .frame(width: 160)
+            }
+
+            // Menu bar display
+            HStack {
+                Text("Menu bar")
+                    .font(.callout)
+                Spacer()
+                Picker("Menu bar", selection: $settings.menuBarDisplay) {
+                    ForEach(MenuBarDisplay.allCases) { option in
+                        Text(option.rawValue).tag(option)
+                    }
+                }
+                .labelsHidden()
+                .frame(width: 130)
             }
 
             // RSSI threshold
@@ -44,6 +65,19 @@ struct SettingsView: View {
                 Stepper("\(settings.rssiThreshold) dBm", value: $settings.rssiThreshold, in: -90 ... -50)
                     .monospacedDigit()
                     .frame(width: 130)
+            }
+
+            Toggle("Launch at login", isOn: $launchAtLogin)
+                .font(.callout)
+                .onChange(of: launchAtLogin) { _, enabled in
+                    updateLaunchAtLogin(enabled)
+                }
+
+            if let loginError {
+                Text(loginError)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Divider()
@@ -57,6 +91,22 @@ struct SettingsView: View {
             Toggle("AP roaming", isOn: $settings.notifyOnRoaming)
                 .font(.callout)
         }
-        .padding(16)
+        .onAppear {
+            launchAtLogin = SMAppService.mainApp.status == .enabled
+        }
+    }
+
+    private func updateLaunchAtLogin(_ enabled: Bool) {
+        loginError = nil
+        do {
+            if enabled {
+                try SMAppService.mainApp.register()
+            } else {
+                try SMAppService.mainApp.unregister()
+            }
+        } catch {
+            loginError = "Could not update login item: \(error.localizedDescription)"
+            launchAtLogin = SMAppService.mainApp.status == .enabled
+        }
     }
 }

@@ -2,10 +2,17 @@ import Foundation
 import UserNotifications
 
 final class NotificationManager {
+    static let weakSignalHysteresis = 4
+
     private var previousConnected: Bool?
     private var previousBSSID: String?
     private var previousSSID: String?
     private var wasWeakSignal = false
+    private let deliver: (String, String) -> Void
+
+    init(deliver: ((String, String) -> Void)? = nil) {
+        self.deliver = deliver ?? Self.postNotification
+    }
 
     func requestPermission() {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in
@@ -19,31 +26,32 @@ final class NotificationManager {
             previousSSID = data.ssid
         }
 
-        // Weak signal notification
-        if !data.isConnected || !settings.notifyOnWeakSignal { wasWeakSignal = false }
-        if settings.notifyOnWeakSignal && data.isConnected {
-            let isWeak = data.rssi < settings.rssiThreshold
-            if isWeak && !wasWeakSignal {
-                sendNotification(
-                    title: "Weak WiFi Signal",
-                    body:
-                        "\(data.ssid ?? "Network") signal dropped to \(data.rssi) dBm (threshold: \(settings.rssiThreshold) dBm)"
+        // Weak signal notification with hysteresis to avoid flapping near threshold
+        if !data.isConnected || !settings.notifyOnWeakSignal {
+            wasWeakSignal = false
+        } else {
+            if !wasWeakSignal && data.rssi < settings.rssiThreshold {
+                wasWeakSignal = true
+                deliver(
+                    "Weak WiFi Signal",
+                    "\(data.ssid ?? "Network") signal dropped to \(data.rssi) dBm (threshold: \(settings.rssiThreshold) dBm)"
                 )
+            } else if wasWeakSignal && data.rssi >= settings.rssiThreshold + Self.weakSignalHysteresis {
+                wasWeakSignal = false
             }
-            wasWeakSignal = isWeak
         }
 
         // Disconnect / reconnect notification
         if settings.notifyOnDisconnect, let prevConnected = previousConnected {
             if prevConnected && !data.isConnected {
-                sendNotification(
-                    title: "WiFi Disconnected",
-                    body: "Lost connection to \(previousSSID ?? "network")"
+                deliver(
+                    "WiFi Disconnected",
+                    "Lost connection to \(previousSSID ?? "network")"
                 )
             } else if !prevConnected && data.isConnected {
-                sendNotification(
-                    title: "WiFi Connected",
-                    body: "Connected to \(data.ssid ?? "network")"
+                deliver(
+                    "WiFi Connected",
+                    "Connected to \(data.ssid ?? "network")"
                 )
             }
         }
@@ -56,9 +64,9 @@ final class NotificationManager {
             prevSSID == data.ssid,
             prevBSSID.lowercased() != currentBSSID.lowercased()
         {
-            sendNotification(
-                title: "WiFi Roamed",
-                body: Self.roamingMessage(from: prevBSSID, to: currentBSSID, name: name)
+            deliver(
+                "WiFi Roamed",
+                Self.roamingMessage(from: prevBSSID, to: currentBSSID, name: name)
             )
         }
     }
@@ -72,7 +80,7 @@ final class NotificationManager {
         return "Roamed from \(source ?? old) to \(destination ?? new)."
     }
 
-    private func sendNotification(title: String, body: String) {
+    private static func postNotification(title: String, body: String) {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
