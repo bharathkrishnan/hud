@@ -24,7 +24,6 @@
   --code-bg: #11241f;
   --code-fg: #dff7ea;
   --shot-shadow: 0 0 0 1px rgba(17, 36, 31, .12), 0 10px 24px -12px rgba(17, 36, 31, .28);
-  --bar-bg: rgba(255, 255, 255, .85);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -38,7 +37,6 @@
     --code-bg: #161f1c;
     --code-fg: #d6f5e4;
     --shot-shadow: 0 0 0 1px rgba(255, 255, 255, .1), 0 14px 28px -12px rgba(0, 0, 0, .65);
-    --bar-bg: rgba(28, 38, 34, .9);
   }
 }
 * { box-sizing: border-box }
@@ -79,23 +77,6 @@ header p {
   color: var(--muted);
   text-wrap: pretty;
 }
-.menubar {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 20px;
-  padding: 5px 12px;
-  background: var(--bar-bg);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: var(--fg);
-}
-.menubar .hud-item { display: inline-flex; align-items: center; gap: 6px }
-.menubar .sep { color: var(--line) }
-.menubar .dim { color: var(--muted) }
 .download { flex: none }
 .actions { gap: 16px; font-size: 15px }
 .primary, button {
@@ -183,26 +164,15 @@ footer .links { display: flex; gap: 20px }
 </nav>
 <header>
   <div>
-    <div class="menubar" aria-hidden="true">
-      <span class="hud-item">
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
-          <path fill-rule="evenodd" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1Zm0 1.4a5.6 5.6 0 1 1 0 11.2A5.6 5.6 0 0 1 8 2.4Z"/>
-          <path d="M3.6 8.2a4.4 4.4 0 0 0 8.8 0v-.2H3.6v.2Z"/>
-        </svg>
-        -46 dBm
-      </span>
-      <span class="sep">|</span>
-      <span class="dim">Fri 9:41 AM</span>
-    </div>
     <h1>Wi-Fi diagnostics in your menu bar</h1>
-    <p>See signal strength, gateway latency, nearby channels, and five-minute history without opening Terminal or Wireless Diagnostics.</p>
+    <p>Signal strength, gateway latency, nearby channels, and five-minute history.</p>
   </div>
   <div class="download">
     <div class="actions">
       <a class="primary" href="https://github.com/bharathkrishnan/hud/releases/download/v1.4.0/HUD-1.4.0.zip">Download for Mac</a>
       <a href="#install">Homebrew</a>
     </div>
-    <small>v1.4.0 · macOS 14+ · Apple Silicon &amp; Intel</small>
+    <small>v1.4.0 · macOS 14+</small>
   </div>
 </header>
 <section class="shots" aria-label="HUD screenshots">
